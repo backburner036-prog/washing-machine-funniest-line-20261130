@@ -1,42 +1,37 @@
 #!/usr/bin/env python3
 """The Funniest Thing Your Washing Machine Would Say.
 
-Entry for make.fun bounty u-rainaaprilia-the-funniest-thing-your-washing-f35fe2c3.
-Writes one short joke, in the voice of a washing machine, to /output/entry.txt.
-Deterministic: no randomness, no network, no input.
-"""
-import os
+Entry for make.fun bounty
+u-rainaaprilia-the-funniest-thing-your-washing-f35fe2c3.
 
-ENTRY_TEXT = (
+Writes one short joke, in the voice of a washing machine that has
+never had its lint trap cleaned, to /output/entry.txt.
+
+Deterministic: no randomness, no network, no input. Pure Python 3.13.
+"""
+
+from pathlib import Path
+
+ENTRY = (
     "Day 1,463: the lint trap has not been cleaned once. "
     "I am not a machine anymore. "
     "I am a very damp archive of everything you have ever worn."
 )
 
-# Bounty gate: /output/entry.txt must be 1-280 characters total, including
-# the trailing newline, and not whitespace-only.
-MAX_ENTRY_CHARS = 280
+OUTPUT_PATH = Path("/output/entry.txt")
 
 
-def build_entry() -> str:
-    """Return the entry text with exactly one trailing newline.
-
-    Normalises any stray carriage returns so the file is always LF-only
-    and its length is stable across runs.
-    """
-    text = ENTRY_TEXT.replace("\r\n", "\n").replace("\r", "\n").strip()
-    assert text, "entry text must not be empty"
-    entry = text + "\n"
-    assert 1 <= len(entry) <= MAX_ENTRY_CHARS, (
-        f"entry file must be 1-{MAX_ENTRY_CHARS} chars, got {len(entry)}"
-    )
-    return entry
+def normalize(text: str) -> str:
+    """Normalize line endings so the output is stable on any platform."""
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="\n") as f:
-        f.write(build_entry())
+    text = normalize(ENTRY)
+    assert 1 <= len(text) <= 280, f"entry length {len(text)} outside 1-280"
+    assert text.strip(), "entry must not be whitespace only"
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(text + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
